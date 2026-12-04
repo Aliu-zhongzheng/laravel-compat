@@ -19,7 +19,7 @@ Laravel framework-level removals are not covered.
 
 PHP >= 8.2 and Composer. The compatibility target defaults to 8.0
 (`--php=8.0`), which is the only target validated so far; higher targets are
-untested against the bundled PHPCompatibility 9.x ruleset.
+untested against the bundled PHPCompatibility 10.x ruleset.
 
 ## Install
 
@@ -49,20 +49,24 @@ report run. A small excerpt of the Markdown table:
 
 | # | 文件:行 | 类型 | 规则 | 检测到的问题 |
 | --- | --- | --- | --- | --- |
-| 1 | `app/Http/Controllers/Admin/System/DictController.php:84` | WARNING | `PHPCompatibility.ParameterValues.RemovedImplodeFlexibleParamOrder.Deprecated` | Passing the $glue and $pieces parameters in reverse order to implode has been deprecated since PHP 7.4; $glue should be the first parameter and $pieces the second |
-| 2 | `app/Http/Controllers/Admin/System/DictController.php:113` | WARNING | `PHPCompatibility.ParameterValues.RemovedImplodeFlexibleParamOrder.Deprecated` | Passing the $glue and $pieces parameters in reverse order to implode has been deprecated since PHP 7.4; $glue should be the first parameter and $pieces the second |
-| 3 | `routes/console.php:18` | WARNING | `PHPCompatibility.FunctionDeclarations.NewClosure.ThisFoundOutsideClass` | Closures / anonymous functions only have access to $this if used within a class or when bound to an object using bindTo(). Please verify. |
+| 1 | `app/Http/Controllers/Admin/System/DictController.php:84` | ERROR | `PHPCompatibility.ParameterValues.RemovedImplodeFlexibleParamOrder.Removed` | Passing the $glue and $pieces parameters in reverse order to implode has been deprecated since PHP 7.4 and is removed since PHP 8.0; $glue should be the first parameter and $pieces the second |
+| 2 | `app/Http/Controllers/Admin/System/DictController.php:113` | ERROR | `PHPCompatibility.ParameterValues.RemovedImplodeFlexibleParamOrder.Removed` | Passing the $glue and $pieces parameters in reverse order to implode has been deprecated since PHP 7.4 and is removed since PHP 8.0; $glue should be the first parameter and $pieces the second |
+| 3 | `app/Services/Payment/Gateway.php:55` | WARNING | `PHPCompatibility.FunctionUse.RemovedFunctions.openssl_free_keyDeprecated` | Function openssl_free_key() is deprecated since PHP 8.0 |
+| 4 | `routes/console.php:18` | WARNING | `PHPCompatibility.FunctionDeclarations.NewClosure.ThisFoundOutsideClass` | Closures / anonymous functions only have access to $this if used within a class or when bound to an object using bindTo(). Please verify. |
 
 The table headers and the report body are Chinese by design; rule names and
 messages are passed through unchanged from PHPCompatibility.
 
 Honest disclosures:
 
-- The sanitized sample comes from a 264-file Laravel 8 project scanned for
-  PHP 8.0; it produced 3 findings.
-- 2 of the 3 were real (reversed `implode()` arguments, fatal on PHP 8.0);
-  1 was a false positive (a closure using `$this` inside `Artisan::command`,
-  which Laravel binds to the command instance).
+- The sanitized sample comes from a 262-file Laravel 8 project scanned for
+  PHP 8.0; it produced 4 findings.
+- 2 of the 4 were real (reversed `implode()` arguments, fatal on PHP 8.0, now
+  flagged as ERROR); 1 was an `openssl_free_key()` deprecation (WARNING);
+  1 was a closure using `$this` inside `Artisan::command` — PHPCompatibility
+  flags this as WARNING because `$this` inside a closure is only available
+  when the closure is bound via `bindTo()`. Laravel's `Artisan::command`
+  does perform that binding, so this one is informational, not blocking.
 - `.blade.php` files are excluded from scanning on purpose.
 - Wording in the report only states what was detected; it does not claim a
   fix is required.

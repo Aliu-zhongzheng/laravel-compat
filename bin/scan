@@ -25,13 +25,15 @@ $autoloadReal = (string) realpath($autoload);
 $projectRoot  = dirname($autoloadReal, 2);
 $binDir       = $GLOBALS['_composer_bin_dir'] ?? ($projectRoot . '/vendor/bin');
 $phpcs        = $binDir . '/phpcs';
-$stdPath      = $projectRoot . '/vendor/phpcompatibility/php-compatibility';
+$phpCompatDir = $projectRoot . '/vendor/phpcompatibility/php-compatibility';
+$phpcsUtilsDir = $projectRoot . '/vendor/phpcsstandards/phpcsutils';
 
 $buildDir   = $projectRoot . '/build';
 $jsonFile   = $buildDir . '/phpcs.json';
 
 if (!is_file($phpcs)) { fwrite(STDERR, "phpcs not found at {$phpcs}\n"); exit(2); }
-if (!is_dir($stdPath)) { fwrite(STDERR, "PHPCompatibility standard not found: {$stdPath}\n"); exit(2); }
+if (!is_dir($phpCompatDir)) { fwrite(STDERR, "PHPCompatibility standard not found: {$phpCompatDir}\n"); exit(2); }
+if (!is_dir($phpcsUtilsDir)) { fwrite(STDERR, "PHPCSUtils standard not found: {$phpcsUtilsDir}\n"); exit(2); }
 if (!is_dir($buildDir) && !mkdir($buildDir, 0777, true) && !is_dir($buildDir)) {
     fwrite(STDERR, "cannot create build dir\n"); exit(2);
 }
@@ -41,7 +43,6 @@ $cmd = [
     '--standard=PHPCompatibility',
     '--extensions=php',
     '--runtime-set', 'testVersion', $phpVersion,
-    '--runtime-set', 'installed_paths', $stdPath,
     '--ignore=vendor/*,node_modules/*,storage/*,bootstrap/cache/*,*_ide_helper*.php,*.blade.php',
     '--report=json',
     '--report-file=' . $jsonFile,
@@ -56,8 +57,8 @@ $err = stream_get_contents($pipes[2]);
 fclose($pipes[1]); fclose($pipes[2]);
 $code = proc_close($proc);
 
-// phpcs: 0 = 无问题, 1 = 有问题, 2 = 有问题且可自动修复, >=3 = 处理错误
-if ($code >= 2) { fwrite(STDERR, "phpcs failed (exit {$code})\n" . trim($out) . "\n" . trim($err) . "\n"); exit(2); }
+// phpcs: 0 = 无问题, 1 = 有问题不可自动修复, 2 = 有问题且可自动修复, >=3 = 执行出错
+if ($code >= 3) { fwrite(STDERR, "phpcs failed (exit {$code})\n" . trim($out) . "\n" . trim($err) . "\n"); exit(2); }
 
 $json = json_decode((string) @file_get_contents($jsonFile), true);
 if (!is_array($json) || !isset($json['totals'])) {

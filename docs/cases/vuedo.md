@@ -2,7 +2,7 @@
 
 - 仓库：https://github.com/Vuedo/vuedo
 - `laravel/framework`：`5.2.*`，最后提交 2020-10-01
-- 扫描：102 个 PHP 文件，目标 PHP 8.0，耗时约 1.2s
+- 扫描：102 个 PHP 文件，目标 PHP 8.0，耗时约 2.6s
 - 命中：0 条
 
 **结论（约 200 字）**
