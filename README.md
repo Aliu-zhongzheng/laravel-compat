@@ -31,6 +31,7 @@ composer require aliu-zhongzheng/laravel-compat
 
 ```
 vendor/bin/scan <path> [--php=8.0]
+vendor/bin/scan --version
 ```
 
 Example:

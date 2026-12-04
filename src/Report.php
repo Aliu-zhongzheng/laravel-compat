@@ -5,8 +5,11 @@ namespace LaravelCompat;
 
 final class Report
 {
-    /** @param array<string,mixed> $json phpcs --report=json 的完整结果 */
-    public static function render(array $json, string $target, string $phpVersion, string $generatedAt): string
+    /**
+     * @param array<string,mixed> $json phpcs --report=json 的完整结果
+     * @param ?string $toolVersion 可选，null 时不输出工具版本行
+     */
+    public static function render(array $json, string $target, string $phpVersion, string $generatedAt, ?string $toolVersion = null): string
     {
         $files    = $json['files'] ?? [];
         $messages = [];
@@ -34,6 +37,9 @@ final class Report
         $lines[] = '';
         $lines[] = '- 扫描目录：`' . self::rel($target, $messages) . '`';
         $lines[] = '- 检测目标：PHP ' . $phpVersion . '（PHPCompatibility 静态检查，只覆盖 PHP 语言层）';
+        if ($toolVersion !== null) {
+            $lines[] = '- 生成工具：' . $toolVersion;
+        }
         $lines[] = '- 扫描文件：' . $fileCnt . ' 个';
         $lines[] = '- 命中条数：' . $count . ' 条（error ' . $errors . ' / warning ' . $warns . '）';
         $lines[] = '- 生成时间：' . $generatedAt;

@@ -10,6 +10,15 @@ if (!is_file($autoload)) {
 require $autoload;
 
 $args = array_slice($_SERVER['argv'], 1);
+
+// --version / -V：仅打印版本号，忽略其它参数
+foreach ($args as $arg) {
+    if ($arg === '--version' || $arg === '-V') {
+        fwrite(STDOUT, \LaravelCompat\Scan::NAME . ' ' . \LaravelCompat\Scan::VERSION . "\n");
+        exit(0);
+    }
+}
+
 $phpVersion = '8.0';
 $target = null;
 foreach ($args as $arg) {
@@ -72,7 +81,8 @@ $md = \LaravelCompat\Report::render(
     $json,
     $real,
     $phpVersion,
-    (new \DateTimeImmutable('now', new \DateTimeZone('Asia/Shanghai')))->format('Y-m-d H:i')
+    (new \DateTimeImmutable('now', new \DateTimeZone('Asia/Shanghai')))->format('Y-m-d H:i'),
+    \LaravelCompat\Scan::NAME . ' ' . \LaravelCompat\Scan::VERSION
 );
 if (@file_put_contents($reportFile, $md) === false) {
     fwrite(STDERR, "cannot write {$reportFile}\n"); exit(2);
