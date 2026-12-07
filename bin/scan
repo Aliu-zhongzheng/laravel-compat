@@ -35,16 +35,40 @@ $projectRoot  = dirname($autoloadReal, 2);
 $binDir       = $GLOBALS['_composer_bin_dir'] ?? ($projectRoot . '/vendor/bin');
 $phpcs        = $binDir . '/phpcs';
 $phpCompatDir = $projectRoot . '/vendor/phpcompatibility/php-compatibility';
-$phpcsUtilsDir = $projectRoot . '/vendor/phpcsstandards/phpcsutils';
 
 $buildDir   = $projectRoot . '/build';
 $jsonFile   = $buildDir . '/phpcs.json';
 
-if (!is_file($phpcs)) { fwrite(STDERR, "phpcs not found at {$phpcs}\n"); exit(2); }
-if (!is_dir($phpCompatDir)) { fwrite(STDERR, "PHPCompatibility standard not found: {$phpCompatDir}\n"); exit(2); }
-if (!is_dir($phpcsUtilsDir)) { fwrite(STDERR, "PHPCSUtils standard not found: {$phpcsUtilsDir}\n"); exit(2); }
+if (!is_dir($phpCompatDir)) {
+    fwrite(STDERR, "PHPCompatibility not found at {$phpCompatDir}\nInstall it into this project first:\n  composer require --dev \"phpcompatibility/php-compatibility:*@alpha\"\n");
+    exit(2);
+}
+if (!is_file($phpcs)) {
+    fwrite(STDERR, "phpcs not found at {$phpcs}. Re-run `composer install` after adding PHPCompatibility.\n");
+    exit(2);
+}
 if (!is_dir($buildDir) && !mkdir($buildDir, 0777, true) && !is_dir($buildDir)) {
     fwrite(STDERR, "cannot create build dir\n"); exit(2);
+}
+
+// 9.x 版本警告：从 Composer 的 installed.json 读取 PHPCompatibility 版本，主版本 < 10 时提示漏报风险
+$installedJson = $projectRoot . '/vendor/composer/installed.json';
+if (is_file($installedJson)) {
+    $installed = json_decode((string) @file_get_contents($installedJson), true);
+    $packages = is_array($installed) ? ($installed['packages'] ?? $installed) : [];
+    if (is_array($packages)) {
+        foreach ($packages as $pkg) {
+            if (is_array($pkg) && ($pkg['name'] ?? '') === 'phpcompatibility/php-compatibility') {
+                $compatVersion = $pkg['version'] ?? null;
+                if ($compatVersion !== null && preg_match('/^(\d+)/', (string) $compatVersion, $m)) {
+                    if ((int) $m[1] < 10) {
+                        fwrite(STDERR, "warning: PHPCompatibility {$compatVersion} detected. 9.x lacks sniffs added in 10.0.0 (e.g. RemovedImplodeFlexibleParamOrder); results may under-report fatal issues.\n");
+                    }
+                }
+                break;
+            }
+        }
+    }
 }
 
 $cmd = [
@@ -67,7 +91,14 @@ fclose($pipes[1]); fclose($pipes[2]);
 $code = proc_close($proc);
 
 // phpcs: 0 = 无问题, 1 = 有问题不可自动修复, 2 = 有问题且可自动修复, >=3 = 执行出错
-if ($code >= 3) { fwrite(STDERR, "phpcs failed (exit {$code})\n" . trim($out) . "\n" . trim($err) . "\n"); exit(2); }
+if ($code >= 3) {
+    $msg = "phpcs failed (exit {$code})\n" . trim($out) . "\n" . trim($err) . "\n";
+    if (stripos($err, 'coding standard is not installed') !== false) {
+        $msg .= "The ruleset is not registered. Run:\n  {$binDir}/phpcs --config-set installed_paths vendor/phpcompatibility/php-compatibility\n";
+    }
+    fwrite(STDERR, $msg);
+    exit(2);
+}
 
 $json = json_decode((string) @file_get_contents($jsonFile), true);
 if (!is_array($json) || !isset($json['totals'])) {

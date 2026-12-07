@@ -19,17 +19,14 @@
         "bin/scan"
     ],
     "require": {
-        "php": ">=8.2",
-        "phpcompatibility/php-compatibility": "^10.0.0@dev"
+        "php": ">=8.2"
+    },
+    "suggest": {
+        "phpcompatibility/php-compatibility": "Required to run the scan. Install with ^10.0@dev; 9.x lacks sniffs added in 10.0.0 and will under-report"
     },
     "autoload": {
         "psr-4": {
             "LaravelCompat\\": "src/"
-        }
-    },
-    "config": {
-        "allow-plugins": {
-            "dealerdirect/phpcodesniffer-composer-installer": true
         }
     }
 }

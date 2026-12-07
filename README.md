@@ -17,15 +17,43 @@ Laravel framework-level removals are not covered.
 
 ## Requirements
 
-PHP >= 8.2 and Composer. The compatibility target defaults to 8.0
-(`--php=8.0`), which is the only target validated so far; higher targets are
-untested against the bundled PHPCompatibility 10.x ruleset.
+PHP >= 8.2 and Composer. PHPCompatibility 10.x (currently alpha, see below).
+PHPCS 4.0.2+ is pulled in automatically by PHPCompatibility 10.x.
+
+The compatibility target defaults to 8.0 (`--php=8.0`), which is the only
+target validated so far; higher targets are untested.
 
 ## Install
 
+Two steps — the ruleset must live in the same project; a global install will
+not be picked up:
+
 ```
 composer require aliu-zhongzheng/laravel-compat
+composer require --dev "phpcompatibility/php-compatibility:*@alpha"
 ```
+
+Then either let PHPCompatibility auto-register via the Composer plugin:
+
+```
+composer require --dev dealerdirect/phpcodesniffer-composer-installer
+composer config allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+```
+
+…or register the standard paths manually:
+
+```
+vendor/bin/phpcs --config-set installed_paths vendor/phpcompatibility/php-compatibility,vendor/phpcsstandards/phpcsutils
+```
+
+## Why 10.x and not 9.x
+
+On a 260-file Laravel 8 project scanned for PHP 8.0, PHPCompatibility 10.x
+reports **2 errors + 1 warning**, while 9.x reports only **1 warning**. The
+two missing errors are `RemovedImplodeFlexibleParamOrder` sniffed in 10.0.0
+— reversed `implode()` arguments that raise `TypeError` on PHP 8.0. Pinning
+9.x would silently under-report fatal issues, so laravel-compat takes 10.x
+as the minimum even though the upstream package is still in alpha.
 
 ## Usage
 
