@@ -30,8 +30,10 @@ not be picked up:
 
 ```
 composer require aliu-zhongzheng/laravel-compat
-composer require --dev "phpcompatibility/php-compatibility:*@alpha"
+composer require --dev "phpcompatibility/php-compatibility:10.*@alpha"
 ```
+
+If your project sets prefer-stable, `*@alpha` resolves to 9.x — use `10.*@alpha` to force 10.x.
 
 Then either let PHPCompatibility auto-register via the Composer plugin:
 

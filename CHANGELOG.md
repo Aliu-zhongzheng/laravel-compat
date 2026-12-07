@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.2
+
+- fixed: `"10.*@alpha"` is required to install 10.x when the project sets prefer-stable; `*@alpha` silently resolves to 9.3.5
+- fixed: unregistered-ruleset hint never fired because phpcs writes that error to stdout, not stderr
+
 ## v0.3.1
 
 - docs: correct the 9.x versus 10.x comparison; 9.x does not miss checks, it under-states severity

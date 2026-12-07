@@ -40,7 +40,7 @@ $buildDir   = $projectRoot . '/build';
 $jsonFile   = $buildDir . '/phpcs.json';
 
 if (!is_dir($phpCompatDir)) {
-    fwrite(STDERR, "PHPCompatibility not found at {$phpCompatDir}\nInstall it into this project first:\n  composer require --dev \"phpcompatibility/php-compatibility:*@alpha\"\n");
+    fwrite(STDERR, "PHPCompatibility not found at {$phpCompatDir}\nInstall it into this project first:\n  composer require --dev \"phpcompatibility/php-compatibility:10.*@alpha\"\n");
     exit(2);
 }
 if (!is_file($phpcs)) {
@@ -62,7 +62,7 @@ if (is_file($installedJson)) {
                 $compatVersion = $pkg['version'] ?? null;
                 if ($compatVersion !== null && preg_match('/^(\d+)/', (string) $compatVersion, $m)) {
                     if ((int) $m[1] < 10) {
-                        fwrite(STDERR, "warning: PHPCompatibility {$compatVersion} detected. 9.x still detects the same issues but reports PHP 8.0 fatal problems as WARNING instead of ERROR.\n");
+                        fwrite(STDERR, "warning: PHPCompatibility {$compatVersion} detected. 9.x still detects the same issues but reports PHP 8.0 fatal problems as WARNING instead of ERROR.\nTo use 10.x:\n  composer require --dev \"phpcompatibility/php-compatibility:10.*@alpha\"\n");
                     }
                 }
                 break;
@@ -93,7 +93,7 @@ $code = proc_close($proc);
 // phpcs: 0 = 无问题, 1 = 有问题不可自动修复, 2 = 有问题且可自动修复, >=3 = 执行出错
 if ($code >= 3) {
     $msg = "phpcs failed (exit {$code})\n" . trim($out) . "\n" . trim($err) . "\n";
-    if (stripos($err, 'coding standard is not installed') !== false) {
+    if (stripos($out . $err, 'coding standard is not installed') !== false) {
         $msg .= "The ruleset is not registered. Run:\n  {$binDir}/phpcs --config-set installed_paths vendor/phpcompatibility/php-compatibility\n";
     }
     fwrite(STDERR, $msg);
