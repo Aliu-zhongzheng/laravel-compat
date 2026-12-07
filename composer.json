@@ -22,7 +22,7 @@
         "php": ">=8.2"
     },
     "suggest": {
-        "phpcompatibility/php-compatibility": "Required to run the scan. Install with ^10.0@dev; 9.x lacks sniffs added in 10.0.0 and will under-report"
+        "phpcompatibility/php-compatibility": "Required to run the scan. Install with *@alpha for PHPCompatibility 10.x, which reports PHP 8.0 fatal issues as ERROR; 9.x reports them as WARNING."
     },
     "autoload": {
         "psr-4": {

@@ -46,14 +46,16 @@ composer config allow-plugins.dealerdirect/phpcodesniffer-composer-installer tru
 vendor/bin/phpcs --config-set installed_paths vendor/phpcompatibility/php-compatibility,vendor/phpcsstandards/phpcsutils
 ```
 
-## Why 10.x and not 9.x
+## Why PHPCompatibility 10.x
 
-On a 260-file Laravel 8 project scanned for PHP 8.0, PHPCompatibility 10.x
-reports **2 errors + 1 warning**, while 9.x reports only **1 warning**. The
-two missing errors are `RemovedImplodeFlexibleParamOrder` sniffed in 10.0.0
-— reversed `implode()` arguments that raise `TypeError` on PHP 8.0. Pinning
-9.x would silently under-report fatal issues, so laravel-compat takes 10.x
-as the minimum even though the upstream package is still in alpha.
+On the same `implode()` argument-order problem, 9.3.5 reports a WARNING
+(`ParameterValues.RemovedImplodeFlexibleParamOrder.Deprecated`, "deprecated
+since PHP 7.4"), while 10.x reports an ERROR (`.Removed`, "removed since
+PHP 8.0"). The code fatal-errors on PHP 8.0, so ERROR is the accurate
+severity. 9.x still detects the issue — it does not miss it, but it
+under-states how bad it is.
+
+PHP_CodeSniffer 4.x is required because PHPCompatibility 10.x depends on it.
 
 ## Usage
 
